@@ -1093,9 +1093,27 @@ distill-header .nav a {
 
 <d-article>
 
+<h2 id="bie">Boundary Integral Equations in a Nutshell</h2>
+<p>Many problems for the Laplace and Helmholtz equations, inside or outside a surface \(\Gamma\), can be reduced to the surface itself. We write the solution as an integral over \(\Gamma\) of a known kernel times an unknown <em>density</em> \(\rho\). The boundary condition then becomes an equation for \(\rho\) alone:</p>
+<p>\[ \tfrac12\,\rho(x) + \int_\Gamma k(x,y)\,\rho(y)\,dS(y) = g(x), \qquad x\in\Gamma. \]</p>
+<p>Here \(k\) is a known kernel and \(g\) is determined by the boundary data. This is a <strong>Fredholm integral equation of the second kind</strong>: a multiple of the identity plus a compact integral operator. Replacing the integral by a quadrature rule with \(N\) nodes \(x_j\) and weights \(w_j\) gives \(N\) linear equations,</p>
+<p>\[ \tfrac12\,\rho_i + \sum_{j=1}^{N} k(x_i,x_j)\,w_j\,\rho_j = g_i, \qquad\text{or}\qquad A_N\,\rho_N = g_N, \]</p>
+<p>with special weights where the kernel is singular. Two facts shape everything that follows:</p>
+<ul>
+ <li><strong>The matrix is dense.</strong> Every point on the surface interacts with every other, so \(A_N\) has \(N^2\) nonzero entries, and a single matrix–vector product costs \(O(N^2)\) operations.</li>
+ <li><strong>The matrix is well behaved.</strong> Thanks to the second-kind form, a stable discretization keeps the conditioning of \(A_N\) essentially the same however fine the grid.</li>
+</ul>
+<p><strong>From the density to the PDE solution.</strong> Once \(\rho\) is known, the PDE is solved: the solution at any point \(x\) away from the surface is a single integral,</p>
+<p>\[ u(x) = \int_\Gamma \widetilde{k}(x,y)\,\rho(y)\,dS(y) \;\approx\; \sum_{j=1}^{N} \widetilde{k}(x,x_j)\,w_j\,\rho_j . \]</p>
+<p>There is no grid to fill the volume and no further system to solve. The kernel \(\widetilde{k}\) comes from the fundamental solution of the PDE. Two examples:</p>
+<ul>
+ <li><strong>Laplace's equation inside \(\Gamma\), with given boundary values:</strong> \(\widetilde{k}(x,y)=\partial_{n_y}\frac{1}{4\pi|x-y|}\), the double-layer potential.</li>
+ <li><strong>Sound scattered by a hard object (Helmholtz equation):</strong> \(\widetilde{k}(x,y)=\frac{e^{i\kappa|x-y|}}{4\pi|x-y|}\), the single-layer potential. Adding the incoming wave to \(u\) gives the total field, as in the picture above.</li>
+</ul>
+
 <div class="bordered">
  <h2 style="color: black">Overview</h2>
- <p>Boundary integral equations turn a problem in all of space into one on a surface. The price is a dense matrix, in which every surface point interacts with every other. At large scale, that usually calls for a fast multipole method (FMM) or hierarchical matrices: powerful tools, but intricate to build and to adapt to new kernels and hardware.</p>
+ <p>At large scale, the dense matrix \(A_N\) usually calls for a fast multipole method (FMM) or hierarchical matrices: powerful tools, but intricate to build and to adapt to new kernels and hardware.</p>
  <p>Our <strong>multilevel stochastic-gradient neural solver (MLSG)</strong> uses neither. A neural network represents the unknown density on the surface, and it is trained on random batches of matrix rows, first on coarse grids and then on finer ones. All the heavy work is batched kernel evaluation and ordinary network training, which is what GPUs do best.</p>
  <ul>
   <li><strong>3.3 million unknowns</strong> on a single GPU, for a problem posed in four space dimensions.</li>
@@ -1214,7 +1232,7 @@ distill-header .nav a {
 </tbody></table></div>
 
 <h2>3. No FMM, and Built for the GPU</h2>
-<p>After discretization, the equation is a dense linear system \(A_N\rho_N=g_N\). MLSG replaces the unknown vector by a network \(\rho_\theta(x)\) and minimizes the residual. Three choices make this practical:</p>
+<p>To solve the dense system \(A_N\rho_N=g_N\), MLSG replaces the unknown vector by a network \(\rho_\theta(x)\) and minimizes the residual. Three choices make this practical:</p>
 <ul>
  <li><strong>The matrix is never stored.</strong> Each step draws a random batch of \(b\) rows, computes them on the fly, and discards them. That is \(bN\) kernel evaluations instead of \(N^2\). For the black ring, the full matrix would fill about 87 terabytes in double precision; each step touches 1,024 of its 3.3 million rows.</li>
  <li><strong>The work is regular.</strong> A step is one block of dense kernel evaluations plus a forward and a backward pass through the network. There are no trees, no multipole expansions, and no interaction lists.</li>
