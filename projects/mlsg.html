@@ -1096,19 +1096,19 @@ distill-header .nav a {
 <h2 id="bie">Boundary Integral Equations in a Nutshell</h2>
 <p>Many problems for the Laplace and Helmholtz equations, inside or outside a surface \(\Gamma\), can be reduced to the surface itself. We write the solution as an integral over \(\Gamma\) of a known kernel times an unknown <em>density</em> \(\rho\). The boundary condition then becomes an equation for \(\rho\) alone:</p>
 <p>\[ \tfrac12\,\rho(x) + \int_\Gamma k(x,y)\,\rho(y)\,dS(y) = g(x), \qquad x\in\Gamma. \]</p>
-<p>Here \(k\) is a known kernel and \(g\) is determined by the boundary data. This is a <strong>Fredholm integral equation of the second kind</strong>: a multiple of the identity plus a compact integral operator. Replacing the integral by a quadrature rule with \(N\) nodes \(x_j\) and weights \(w_j\) gives \(N\) linear equations,</p>
+<p>Here \(k\) is a known kernel and \(g\) is determined by the boundary data. This is a <strong>Fredholm integral equation of the second kind</strong>: a multiple of the identity plus an integral operator that is compact when the surface is smooth. Replacing the integral by a quadrature rule with \(N\) nodes \(x_j\) and weights \(w_j\) gives \(N\) linear equations,</p>
 <p>\[ \tfrac12\,\rho_i + \sum_{j=1}^{N} k(x_i,x_j)\,w_j\,\rho_j = g_i, \qquad\text{or}\qquad A_N\,\rho_N = g_N, \]</p>
-<p>with special weights where the kernel is singular. Two facts shape everything that follows:</p>
+<p>with special treatment near the diagonal, where the kernel is singular. Two facts shape everything that follows:</p>
 <ul>
- <li><strong>The matrix is dense.</strong> Every point on the surface interacts with every other, so \(A_N\) has \(N^2\) nonzero entries, and a single matrix–vector product costs \(O(N^2)\) operations.</li>
- <li><strong>The matrix is well behaved.</strong> Thanks to the second-kind form, a stable discretization keeps the conditioning of \(A_N\) essentially the same however fine the grid.</li>
+ <li><strong>The matrix is dense.</strong> Every point on the surface interacts with every other, so essentially all \(N^2\) entries of \(A_N\) are nonzero, and a single matrix–vector product costs \(O(N^2)\) operations.</li>
+ <li><strong>The matrix is well behaved.</strong> Thanks to the second-kind form, a stable discretization keeps the conditioning of \(A_N\) essentially the same however fine the grid. (It can still depend on the shape of the surface and on the wavenumber.)</li>
 </ul>
 <p><strong>From the density to the PDE solution.</strong> Once \(\rho\) is known, the PDE is solved: the solution at any point \(x\) away from the surface is a single integral,</p>
 <p>\[ u(x) = \int_\Gamma \widetilde{k}(x,y)\,\rho(y)\,dS(y) \;\approx\; \sum_{j=1}^{N} \widetilde{k}(x,x_j)\,w_j\,\rho_j . \]</p>
-<p>There is no grid to fill the volume and no further system to solve. The kernel \(\widetilde{k}\) comes from the fundamental solution of the PDE. Two examples:</p>
+<p>There is no grid to fill the volume and no further system to solve. The kernel \(\widetilde{k}\) comes from the fundamental solution of the PDE. Two examples in three dimensions:</p>
 <ul>
  <li><strong>Laplace's equation inside \(\Gamma\), with given boundary values:</strong> \(\widetilde{k}(x,y)=\partial_{n_y}\frac{1}{4\pi|x-y|}\), the double-layer potential.</li>
- <li><strong>Sound scattered by a hard object (Helmholtz equation):</strong> \(\widetilde{k}(x,y)=\frac{e^{i\kappa|x-y|}}{4\pi|x-y|}\), the single-layer potential. Adding the incoming wave to \(u\) gives the total field, as in the picture above.</li>
+ <li><strong>Sound scattered by a hard object (Helmholtz equation):</strong> \(\widetilde{k}(x,y)=\frac{e^{i\kappa|x-y|}}{4\pi|x-y|}\), the single-layer potential, valid away from certain resonant wavenumbers. Adding the incoming wave to \(u\) gives the total field, as in the picture above.</li>
 </ul>
 
 <div class="bordered">
@@ -1123,10 +1123,10 @@ distill-header .nav a {
 </div>
 
 <h2>1. What It Can Solve</h2>
-<p>Every example below was computed on one NVIDIA H200 GPU with the same basic algorithm. Click any picture to enlarge it.</p>
+<p>Every MLSG result below was computed on one NVIDIA H200 GPU with the same basic algorithm. Click any picture to enlarge it.</p>
 
 <h3>Waves around linked and coiled surfaces</h3>
-<p>These are exterior Helmholtz problems: a plane wave hits a sound-hard object, and we compute the total field around it. The network learns the density on the surface; a single integral then gives the field anywhere in space.</p>
+<p>These are exterior Helmholtz problems: a plane wave hits a sound-hard object, and we compute the total field around it. The network learns the density on the surface; a single integral then gives the field anywhere outside the object.</p>
 <figure class="m-fig m-wide">
 <div class="m-row">
 <a href="../assets/images/mlsg/tori_density.png"><img src="../assets/images/mlsg/tori_density.png" loading="lazy" alt="Computed density on two linked tori"></a>
@@ -1166,14 +1166,14 @@ distill-header .nav a {
 
 
 <h3>A black ring in four space dimensions</h3>
-<p>In five-dimensional general relativity, black holes need not be round: their horizons can be ring-shaped, with the topology \(S^1\times S^2\). A snapshot in time of such a space leads to a Laplace problem outside a three-dimensional surface in \(\mathbb{R}^4\). For MLSG the algorithm stays the same; only the kernel and the quadrature change. The finest grid has <strong>3,288,976 unknowns</strong>, and the whole solve takes 2.2 hours on average.</p>
+<p>In five-dimensional general relativity, black holes need not be round: their horizons can be ring-shaped, with the topology \(S^1\times S^2\). A simplified model of such a space at one instant leads to a Laplace problem outside a three-dimensional surface in \(\mathbb{R}^4\). For MLSG the algorithm stays the same; only the kernel and the quadrature change. The finest grid has <strong>3,288,976 unknowns</strong>, and the whole solve takes 2.2 hours on average.</p>
 <figure class="m-fig m-wide">
 <div class="m-row">
-<a href="../assets/images/mlsg/ring_density_torus.png"><img src="../assets/images/mlsg/ring_density_torus.png" loading="lazy" alt="Density on a three-dimensional slice of the ring, a torus"></a>
+<a href="../assets/images/mlsg/ring_density_torus.png"><img src="../assets/images/mlsg/ring_density_torus.png" loading="lazy" alt="Density on a slice of the ring, a torus"></a>
 <a href="../assets/images/mlsg/ring_density_bean.png"><img src="../assets/images/mlsg/ring_density_bean.png" loading="lazy" alt="Density on a tilted slice of the ring, two bean-shaped pieces"></a>
 <a href="../assets/images/mlsg/ring_sol_qs_plane.png"><img src="../assets/images/mlsg/ring_sol_qs_plane.png" loading="lazy" alt="Computed potential around the ring in its two rotational radii"></a>
 </div>
-<figcaption>Two three-dimensional slices through the ring-shaped surface, colored by the learned density: a straight slice gives a torus (left), and a tilted slice gives two separate pieces (center). Right: the potential in the plane of the two rotational radii, which captures the full four-dimensional solution by symmetry.</figcaption>
+<figcaption>The surface itself is three-dimensional, so we show two-dimensional slices of it, colored by the learned density: a straight slice is a torus (left), and a tilted slice has two separate pieces (center). Right: the potential in the plane of the two rotational radii, which captures the full four-dimensional solution by symmetry. The region inside the black half-circle is the ring itself, not part of the solution.</figcaption>
 </figure>
 
 
@@ -1203,12 +1203,12 @@ distill-header .nav a {
 <div class="m-scroll"><table>
 <thead><tr><th>N</th><th>κ</th><th>GMRES (s)</th><th>MLSG (s)</th><th>Ratio</th><th>GMRES error² (×10⁻⁵)</th><th>MLSG error² (×10⁻⁵)</th></tr></thead>
 <tbody>
-<tr><td>131,030</td><td>1</td><td>3,194.60</td><td>31.76 ± 3.55</td><td>100.59</td><td>3.33</td><td>7.55 ± 1.21</td></tr>
-<tr><td>131,030</td><td>2</td><td>5,126.90</td><td>24.69 ± 2.43</td><td>207.65</td><td>3.63</td><td>7.03 ± 1.60</td></tr>
-<tr><td>131,030</td><td>3</td><td>9,871.70</td><td>35.63 ± 3.79</td><td>277.06</td><td>9.83</td><td>7.04 ± 0.80</td></tr>
+<tr><td>131,030</td><td>1</td><td>3,194.60</td><td>31.76 ± 3.55</td><td>100.58</td><td>3.33</td><td>7.55 ± 1.21</td></tr>
+<tr><td>131,030</td><td>2</td><td>5,126.90</td><td>24.69 ± 2.43</td><td>207.67</td><td>3.63</td><td>7.03 ± 1.60</td></tr>
+<tr><td>131,030</td><td>3</td><td>9,871.70</td><td>35.63 ± 3.79</td><td>277.07</td><td>9.83</td><td>7.04 ± 0.80</td></tr>
 <tr><td>131,030</td><td>4</td><td>12,080.78</td><td>59.19 ± 3.28</td><td>204.10</td><td>6.79</td><td>9.09 ± 0.68</td></tr>
-<tr><td>525,182</td><td>1</td><td>18,949.67</td><td>176.61 ± 19.70</td><td>107.30</td><td>3.33</td><td>2.27 ± 0.54</td></tr>
-<tr><td>525,182</td><td>3</td><td>70,434.94</td><td>113.27 ± 1.65</td><td>621.83</td><td>9.82</td><td>4.26 ± 0.40</td></tr>
+<tr><td>525,182</td><td>1</td><td>18,949.67</td><td>176.61 ± 19.70</td><td>107.29</td><td>3.33</td><td>2.27 ± 0.54</td></tr>
+<tr><td>525,182</td><td>3</td><td>70,434.94</td><td>113.27 ± 1.65</td><td>621.82</td><td>9.82</td><td>4.26 ± 0.40</td></tr>
 <tr><td>525,182</td><td>5</td><td>56,394.54</td><td>156.80 ± 29.37</td><td>359.66</td><td>6.08</td><td>5.18 ± 2.21</td></tr>
 <tr><td>525,182</td><td>7</td><td>259,602.63</td><td>3,948.78 ± 151.16</td><td>65.74</td><td>9.67</td><td>8.46 ± 1.91</td></tr>
 <tr><td>525,182</td><td>8</td><td>stopped at 4 days</td><td>2,248.81 ± 236.40</td><td>–</td><td>–</td><td>4.42 ± 1.03</td></tr>
@@ -1218,7 +1218,7 @@ distill-header .nav a {
 
 <div class="bordered">
  <h4>How to read this comparison</h4>
- <p>These are measured times on two different machines: MLSG in PyTorch on one H200 GPU, and MATLAB's GMRES with the full dense matrix on 64 Intel Xeon Platinum 8480+ cores. They are not normalized for hardware, and we have not compared against FMM-accelerated or GPU-based Krylov solvers. An FMM also scales better as the problem grows. What MLSG offers is a much simpler route to large problems at about 1% accuracy. When more digits are needed, its answer can serve as the starting guess for a conventional iterative solver.</p>
+ <p>These are measured times on two different machines: MLSG in PyTorch on one H200 GPU, and MATLAB's GMRES with uncompressed matrix–vector products on 64 Intel Xeon Platinum 8480+ cores. They are not normalized for hardware, and we have not compared against FMM-accelerated or GPU-based Krylov solvers. An FMM also scales better as the problem grows. What MLSG offers is a much simpler route to large problems at moderate accuracy, about 1% in this benchmark. When more digits are needed, its answer can serve as the starting guess for a conventional iterative solver.</p>
 </div>
 
 <h3>Times for the other examples</h3>
@@ -1238,7 +1238,7 @@ distill-header .nav a {
  <li><strong>The work is regular.</strong> A step is one block of dense kernel evaluations plus a forward and a backward pass through the network. There are no trees, no multipole expansions, and no interaction lists.</li>
  <li><strong>Grids change, the network does not.</strong> The network is a function on the surface, not a list of grid values. Moving to a finer grid means evaluating the same network at more points, with no interpolation between grids.</li>
 </ul>
-<p>The last point is what makes the solver multilevel. Cheap coarse grids take most of the training passes, and each finer grid starts from a good answer. On the bunny, the first grid needs about 51 passes through its rows, and the last one, with 39 times as many unknowns, fewer than 6.</p>
+<p>The last point is what makes the solver multilevel. Much of the training happens on cheap coarse grids, and each finer grid starts from a good answer. On the bunny, the first grid needs about 51 passes through its rows, and the last one, with 39 times as many unknowns, fewer than 6.</p>
 
 <figure class="m-chart">
 <div class="m-title">Training passes (epochs) needed at each grid size, Stanford bunny</div>
@@ -1250,7 +1250,7 @@ distill-header .nav a {
 <p><em>For readers who want to know why the ladder of grids works.</em></p>
 <p>Neural networks usually learn smooth features quickly and oscillatory ones very slowly. The <em>neural tangent kernel</em> (NTK) makes this precise. Under gradient flow, the residual \(r\) evolves as</p>
 <p>\[ \dot r = -A_N\,T_\theta\,A_N^{*}\,r, \]</p>
-<p>where \(T_\theta\) is the NTK sampled on the grid. Components along large eigenvalues of \(A_N T_\theta A_N^*\) decay fast; the rest barely move.</p>
+<p>where \(T_\theta\) is the NTK sampled on the grid. Components along large eigenvalues of \(A_N T_\theta A_N^*\) decay fast; the rest barely move. (In practice we train with the Adam optimizer, so this describes the trend, not the exact path.)</p>
 
 <h3>The equation is not the bottleneck</h3>
 <p>For the second-kind equations we solve, \(A_N\) stays well conditioned as the grid is refined. We prove that the eigenvalues \(\mu_j\) of \(A_N T_\theta A_N^*\) match the NTK eigenvalues \(\sigma_j\) up to constants that do not depend on the resolution:</p>
@@ -1311,9 +1311,9 @@ distill-header .nav a {
 </details>
 
 <h3>When to move to the next grid</h3>
-<p>If training on one grid stops at loss \(\varepsilon_\ell\), we show that the same network starts on the next grid with loss at most</p>
+<p>If training on one grid stops at loss \(\varepsilon_\ell\), we show, under suitable regularity assumptions, that the same network starts on the next grid with loss at most</p>
 <p>\[ C\left(\varepsilon_\ell + h_\ell^{2m}\right), \]</p>
-<p>where \(h_\ell\) is the grid spacing and \(m\) depends on the smoothness of the problem. Training a coarse grid far below its own discretization error is therefore wasted effort, which tells us how to set the tolerances. Returning briefly to a coarser grid before the final push also helps: over 50 runs, it cut the median number of epochs on the finest grid from 4,010 to about 3,100–3,200 and made the count more predictable.</p>
+<p>where \(h_\ell\) is the grid spacing, \(C\) does not depend on the level, and \(m\) depends on the regularity of the residual and the order of the quadrature. Training a coarse grid far below its own discretization error therefore brings little benefit, which guides how we set the tolerances. Returning to a coarser grid before the final push also helps, at the price of some extra training there. Over 50 runs, it cut the median number of epochs on the finest grid from 4,010 to about 3,100–3,200 and made the count more predictable.</p>
 
 <h3>Publication</h3>
 <ul>
@@ -1322,7 +1322,7 @@ distill-header .nav a {
 </ul>
 
 <h3 id="additional-references">Additional References</h3>
-<p>MLSG builds its mesh-free quadrature with the implicit boundary integral method (IBIM), which our group has been developing since 2013.</p>
+<p>For surfaces given by a distance function or a point cloud, MLSG builds its quadrature with the implicit boundary integral method (IBIM), which our group has been developing since 2013.</p>
 
 <h4>The method and its use in boundary integral equations</h4>
 <ul>
