@@ -1033,6 +1033,24 @@ distill-header .nav a {
 <!-- https://arxiv.org/abs/2406.10758 -->
 <!-- https://drive.google.com/file/d/1VFbmtH5nxu9Bo8qzsd_YwPDfbOATYluO/view?usp=share_link -->
 
+<h3> FMM-Free, GPU-Native Solvers for Boundary Integral Equations </h3>
+
+<p>Paper: <a href="https://doi.org/10.3934/fam.2026009" title="Frontiers in Applied Mathematics">Frontiers in Applied Mathematics 2, 49&ndash;89 (2026)</a> (<a href="https://arxiv.org/abs/2607.00560" title="arXiv preprint">arXiv:2607.00560</a>).
+Homepage: <a href="/projects/mlsg" title="Project page">Project page</a>.</p>
+
+<p>Boundary integral equations lead to dense matrices, and large ones usually call for a fast multipole method. Our multilevel stochastic-gradient neural solver (MLSG) takes a simpler route that suits GPUs: a neural network represents the unknown on the surface and is trained on random batches of matrix rows, first on coarse grids and then on finer ones. On one GPU it has solved problems with up to 3.3 million unknowns.</p>
+
+<div style="grid-column: text;">
+<figure>
+<div style="text-align: center; margin-bottom: 1em;">
+<img src="/assets/images/mlsg/coil_field.png" style="width: 100%; max-width: 560px;" alt="Total field of a plane wave scattered by a coiled torus">
+<figcaption>A plane wave scattered by a coiled torus (wavenumber 6), computed with 1,048,576 unknowns on one GPU.</figcaption>
+</div>
+</figure>
+</div>
+
+<hr>
+
 <h3> Artifacts of Numerical Integration in Learning Dynamical Systems </h3>
 
 <p>Paper: <a href="https://doi.org/10.1007/s40687-026-00644-9" title="Research in the Mathematical Sciences">Research in the Mathematical Sciences 13, 66 (2026)</a> (<a href="https://arxiv.org/abs/2507.14491" title="arXiv preprint">arXiv:2507.14491</a>).
